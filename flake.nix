@@ -1,18 +1,49 @@
 {
+  # Declares flake inputs
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
-    # nixosaas-p157.url = "git+ssh://git@gitlab.com/k8s.institute/nixosaas-p1.git?rev=957249b7c978fcd55df39f379be59ac3ca3de43c&dir=sudhanshu_atalkar/nixosaas-p1%2357";  
-    nixosaas-p158.url = "git+ssh://git@gitlab.com/k8s.institute/nixosaas-p1.git?rev=1959bebc1a5de4125f96b56de90d64a29a61a503&dir=sudhanshu_atalkar/nixosaas-p1%2358";
-
-  };
-
-  outputs = { self, nixpkgs, nixosaas-p158, ... }: {
-    nixosConfigurations.src-laptop0 = nixpkgs.lib.nixosSystem {
-      system = "x86_64-linux";
-      modules = [
-        nixosaas-p158.nixosModules.kind
-        ./configuration.nix
-      ];
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs2311.url = "github:nixos/nixpkgs/nixos-23.11";
+    multiverse.url = "github:fzakaria/nixpkgs-multiverse";
+    flake-parts.url = "github:hercules-ci/flake-parts";
+    import-tree.url = "github:vic/import-tree";
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nixos-wsl = {
+      url = "github:nix-community/NixOS-WSL/main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nix-on-droid = {
+      url = "github:nix-community/nix-on-droid";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
+    tsnsrv = {
+      url = "github:boinkor-net/tsnsrv";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    microvm = {
+      url = "github:microvm-nix/microvm.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
   };
+  outputs =
+    inputs:
+    inputs.flake-parts.lib.mkFlake { inherit inputs; }
+      # Imports all of the top-level modules (the files under `./modules`)
+      (inputs.import-tree ./modules);
 }
+
