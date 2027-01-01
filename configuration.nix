@@ -82,9 +82,10 @@
   users.users."sudha" = {
     isNormalUser = true;
     description = "sudha";
-    extraGroups = [ "networkmanager" "wheel" ];
+    extraGroups = [ "networkmanager" "wheel"  "docker" "dialout" ];
     packages = with pkgs; [
       kdePackages.kate
+      kdePackages.ktorrent
       zed-editor
       brave
       libreoffice
@@ -94,6 +95,12 @@
       git
       devenv
       proton-vpn
+      proton-authenticator
+      tree
+      kdePackages.k3b
+      zoho-mail-desktop
+      kind kubectl jq openssl curl git coreutils
+      teams-for-linux
     ];
   };
 
@@ -105,10 +112,20 @@
 
   # List packages installed in system profile.
   # You can use https://search.nixos.org/ to find more packages (and options).
-  # environment.systemPackages = with pkgs; [
-  #   vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
-  #   wget
-  # ];
+  environment.systemPackages = with pkgs; [
+    vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
+    wget
+    nil
+    nixd
+    
+  ];
+
+  virtualisation.docker = {
+    enable = true;
+  };
+
+  virtualisation.virtualbox.host.enable = true;
+  users.extraGroups.vboxusers.members = [ "sudha" ];
 
   # Some programs need SUID wrappers, can be configured further or are
   # started in user sessions.
